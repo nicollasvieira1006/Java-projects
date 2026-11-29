@@ -12,32 +12,36 @@
 
 ## 👤 About Me
 
-**Nicollas Vieira** — Java RPA Developer with solid background in Technical Support and Infrastructure.
+Hi, I'm **Nicollas Vieira**. I'm currently a **Java RPA Developer**, but my journey started in **Technical Support and Infrastructure**.
 
-**Career Path:** Entered the tech field from Technical Support and Infrastructure, with experience in user support, incident management, network and server administration. Transitioning to software development focused on automation and process optimization.
+**Where I came from:** Getting into tech from Technical Support and Infrastructure was my path. I have experience in user support, incident management, network and server administration. Making the transition to software development focused on automation was the natural next step in my career.
 
-**Current Goal:** Consolidate portfolio at the **Junior → Senior** level, demonstrating architecture maturity, clean code, testing, Git best practices (semantic commits, PRs, branches) and focus on **time optimization and manual work reduction**.
+**What I do:** I develop Java RPA solutions, automating processes, system integrations and document validation. I work with Spring Boot, Selenium WebDriver, Playwright, and handle PDF/OCR document extraction/validation, exception handling and observability via logs.
+
+**Current Goal:** Consolidate my portfolio at the **Junior → Senior** level, demonstrating architecture maturity, clean code, testing, Git best practices (semantic commits, PRs, branches) and focus on **time optimization and manual work reduction**.
+
+I don't believe in pretty code if it doesn't solve real problems. That's why all the projects in my portfolio were born to solve actual problems I've faced - or saw my colleagues face. No "To-Do List" or "Calculator" here: there's automation that saves time, validation that prevents losses, and tools that make heavy work lighter.
 
 ---
 
 ## 🚀 Highlighted Projects
 
-This profile features 3 practical projects developed for the **Junior → Senior** positioning, focused on time optimization and manual work reduction:
+This profile features 3 practical projects I developed to grow from Junior to Senior level, always focusing on solving real problems and saving time:
 
 ### 1. 📦 Orchestrator / RPA Automation Monitor & Logs
 - **Repository:** `nicollasvieira1006/nicollasvieira1006` (main project)
 - **Description:** Complete robot/script orchestration system with REST API, execution persistence, error classification and time saved per execution calculation.
 - **Stack:** Java 17, Spring Boot 3.2.2, PostgreSQL, Flyway, Maven
-- **Senior Differentials:** Well-structured REST API with 15+ endpoints, DTOs, global exception handling (@ControllerAdvice), Flyway migrations, JUnit 5/Mockito tests and docker-compose.yml to start everything with one command.
+- **Senior Differentials:** Well-structured REST API with numerous endpoints, DTOs, global exception handling (@ControllerAdvice), Flyway migrations, JUnit 5/Mockito tests and docker-compose.yml to start everything with one command.
 - **Architecture:** Layers (Controller → Service → Repository → Entity), Patterns (Strategy, Template Method, MVC)
 - **Main Endpoints:** CRUD automations, automation execution, execution history, statistics (active/inactive/time saved), health checks via Actuator
-- **Status:** ✅ Completed and in portfolio
+- **Status:** ✅ Completed and in use
 
 ### 2. 📄 Intelligent Document/Bill/Invoice Validator & Extractor
 - **Repository:** `nicollasvieira1006/projects/document-validator` (separate project)
 - **Description:** Automates financial document verification between received PDFs and expected values in batch, sanitizing hidden characters, validating line readable totals and generating discrepancy reports in seconds.
 - **Stack:** Java 17, Apache PDFBox, OCR, BigDecimal, Strategy/Template Method patterns
-- **Senior Differentials:** Clear use of Design Patterns (Strategy/Template Method), BigDecimal for financial precision, edge case test coverage and final report in JSON/CSV.
+- **Senior Differentials:** Clear use of Design Patterns (Strategy/Template Method), BigDecimal for financial precision (no more cents errors!), edge case test coverage and final report in JSON/CSV.
 - **Status:** 📋 Planned for next development phase
 
 ### 3. ⚡ Developer/Productivity CLI Tool
