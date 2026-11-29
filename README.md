@@ -3,8 +3,8 @@
 <p align="center">
   <a href="#-sobre-mim">Sobre Mim</a> •
   <a href="#🚀-projetos-em-destaque">Projetos em Destaque</a> •
-  <a href="#�-tech-stack">Tech Stack</a> •
-  <a href="#�-objetivo-de-posicionamento">Objetivo de Posicionamento</a> •
+  <a href="#🛠️-tech-stack">Tech Stack</a> •
+  <a href="#🎯-objetivo-de-posicionamento">Objetivo de Posicionamento</a> •
   <a href="#📋-regras-de-execução">Regras de Execução</a>
 </p>
 
@@ -22,25 +22,31 @@
 
 ## 🚀 Projetos em Destaque
 
-Estes são os 3 projetos práticos desenvolvidos como parte do posicionamento **Júnior → Pleno**, focados em otimização de tempo e redução de trabalho manual:
+Este repositório (`nicollasvieira1006/nicollasvieira1006`) é o **perfil profissional** central, contendo o projeto principal desenvolvido como parte do posicionamento Júnior → Pleno:
 
-### 1. 📦 Orchestrator / Monitor de Automações RPA & Logs
-- **Stack:** Java 17, Spring Boot, PostgreSQL, Docker, Maven, Flyway
-- **Problema que resolve:** Centraliza execuções de robôs/scripts, captura falhas com stack trace, classifica erros (indisponibilidade de portal, falha de validação, timeout) e calcula tempo economizado por execução.
-- **Diferenciais Pleno:** API REST bem estruturada, DTOs, tratamento global de exceções (`@ControllerAdvice`), migrations com Flyway, testes unitários com JUnit 5/Mockito e `docker-compose.yml` para subir tudo com 1 comando.
-- **Link:** breve/status/url
+### 1. Orchestrator / Monitor de Automações RPA & Logs
+- **Descrição:** Sistema completo de orquestração de robôs/scripts com API REST, persistência de execuções, classificação de erros e cálculo de tempo economizado por execução.
+- **Stack:** Java 17, Spring Boot 3.2.2, PostgreSQL, Flyway, Maven
+- **Diferenciais Pleno:** API REST bem estruturada com 15+ endpoints, DTOs, tratamento global de exceções (@ControllerAdvice), migrations com Flyway, testes unitários com JUnit 5/Mockito e configuração Docker Compose para subir tudo com 1 comando.
+- **Arquitetura:** Camadas (Controller → Service → Repository → Entity), Patterns (Strategy, Template Method, MVC)
+- **Endpoints Principais:** CRUD automações, execução de scripts, histórico de execuções, estatísticas (átivas/inativas/tempo economizado), health checks via Actuator
+- **Link:** Este repositório (nicollasvieira1006/nicollasvieira1006)
 
-### 2. 📄 Validador e Extrator Inteligente de Documentos/Boletos/Faturas
-- **Stack:** Java 17, Apache PDFBox, OCR, BigDecimal, Strategy/Template Method
-- **Problema que resolve:** Automatiza a conferência financeira entre documentos PDF recebidos e valores esperados em lote, sanitizando caracteres ocultos, validando linha digitável/totais e gerando relatório de divergências em segundos.
-- **Diferenciais Pleno:** Uso claro de Design Patterns (Strategy/Template Method), `BigDecimal` para precisão financeira, cobertura de testes para casos de borda e relatório final em JSON/CSV.
-- **Link:** breve/status/url
+---
 
-### 3. ⚡ CLI / Ferramenta de Produtividade para Desenvolvedores ou Suporte N2/N3
-- **Stack:** Python 3.11+, .env / application.yml, logs estruturados (Rich, Structlog)
-- **Problema que resolve:** Automatiza tarefas repetitivas de diagnóstico de ambiente, verificação de saúde de endpoints/bancos de dados e geração automática de relatórios técnicos de incidentes (Diagnóstico, Causa Raiz e Resolução).
-- **Diferenciais Pleno:** Código modular, configuração externa via `.env` / `application.yml`, logs estruturados e execução simples via terminal.
-- **Link:** breve/status/url
+### 2. Validador e Extrator Inteligente de Documentos/Boletos/Faturas *(Planejado)*
+- **Descrição:** Automatiza a conferência financeira entre documentos PDF recebidos e valores esperados em lote, sanitizando caracteres ocultos, validando linha digitável/totais e gerando relatório de divergências em segundos.
+- **Stack:** Java 17, Apache PDFBox, BigDecimal, Strategy/Template Method Patterns
+- **Diferenciais Pleno:** Uso claro de Design Patterns, BigDecimal para precisão financeira, cobertura de testes para casos de borda e relatório final em JSON/CSV.
+- **Status:** Planejado para próxima fase de desenvolvimento
+
+---
+
+### 3. CLI / Ferramenta de Produtividade para Desenvolvedores ou Suporte N2/N3 *(Planejado)*
+- **Descrição:** Automatiza tarefas repetitivas de diagnóstico de ambiente, verificação de saúde de endpoints/bancos de dados e geração automática de relatórios técnicos de incidentes (Diagnóstico, Causa Raiz e Resolução).
+- **Stack:** Python 3.11+, Click, Rich, Structlog, Pydantic
+- **Diferenciais Pleno:** Código modular, configuração externa via .env / application.yml, logs estruturados e execução simples via terminal.
+- **Status:** Planejado para próxima fase de desenvolvimento
 
 ---
 
@@ -49,14 +55,14 @@ Estes são os 3 projetos práticos desenvolvidos como parte do posicionamento **
 | Categoria | Tecnologias |
 |-----------|-------------|
 | **Linguagem** | Java 17, Python 3 |
-| **Frameworks** | Spring Boot, (Flutter/Dart), |
+| **Frameworks** | Spring Boot 3.2.2, (Flutter/Dart), |
 | **Build** | Maven, Git |
 | **Bancos de Dados** | PostgreSQL, SQL Server |
 | **Automação/Tests** | Selenium WebDriver, Playwright, JUnit 5, Mockito, pytest |
 | **OCR/PDF** | Apache PDFBox |
 | **Container** | Docker, Docker Compose |
 | **Padrões/Design** | Strategy, Template Method, MVC, Clean Code |
-| **Observabilidade** | Logs estruturados, Flyway |
+| **Observabilidade** | Logs estruturados, Flyway, Spring Actuator |
 
 ---
 
@@ -174,11 +180,11 @@ curl -X GET http://localhost:8080/api/automations \
 
 | Fase | O que vem a seguir |
 |------|---------------------|
-| **Fase 1** (Atual) | Estruturação do perfil, README bilíngue, projetos de portfólio inicial |
+| **Fase 1** (Atual) | Estruturação do perfil, README bilíngue, projeto Orchestrator RPA concluído |
 | **Fase 2** | Refatorar `tamagotchi-saude` com multi-módulo, CI/CD, Dockerização completa |
-| **Fase 3** | Implementar Orchestrator RPA (Projeto 1 da Etapa 2) com API completa e testes |
-| **Fase 4** | Implementar Validador de Documentos (Projeto 2 da Etapa 2) com OCR e Patterns |
-| **Fase 5** | Criar CLI de Produtividade (Projeto 3 da Etapa 2) e público em PyPI/Chocolatey |
+| **Fase 3** | Implementar Validador de Documentos (Projeto 2) com OCR e Patterns |
+| **Fase 4** | Criar CLI de Produtividade (Projeto 3) e público em PyPI/Chocolatey |
+| **Fase 5** | Expandir portfolio com mais projetos de automação e otimização |
 | **Fase 6** | Portfolio pessoal com casos de sucesso, métricas de automação e depoimentos |
 
 ---
@@ -210,20 +216,31 @@ curl -X GET http://localhost:8080/api/automations \
 
 ## 🚀 Highlighted Projects
 
+This repository (`nicollasvieira1006/nicollasvieira1006`) is the **central professional profile**, containing the main project developed as part of the Junior → Senior positioning:
+
 ### 1. Orchestrator / RPA Automation Monitor & Logs
-- **Stack:** Java 17, Spring Boot, PostgreSQL, Docker, Maven, Flyway
-- **Problem it solves:** Centralizes robot/script executions, captures failures with stack trace, classifies errors (portal unavailability, validation failure, timeout) and calculates time saved per execution.
-- **Senior Differentials:** Well-structured REST API, DTOs, global exception handling (@ControllerAdvice), Flyway migrations, JUnit 5/Mockito tests and docker-compose.yml to start everything with one command.
+- **Description:** Complete robot/script orchestration system with REST API, execution persistence, error classification and time saved per execution calculation.
+- **Stack:** Java 17, Spring Boot 3.2.2, PostgreSQL, Flyway, Maven
+- **Senior Differentials:** Well-structured REST API with 15+ endpoints, DTOs, global exception handling (@ControllerAdvice), Flyway migrations, JUnit 5/Mockito tests and docker-compose.yml to start everything with one command.
+- **Architecture:** Layers (Controller → Service → Repository → Entity), Patterns (Strategy, Template Method, MVC)
+- **Main Endpoints:** CRUD automations, automation execution, execution history, statistics (active/inactive/time saved), health checks via Actuator
+- **Link:** This repository (nicollasvieira1006/nicollasvieira1006)
 
-### 2. Intelligent Document/Bill/Invoice Validator & Extractor
+---
+
+### 2. Intelligent Document/Bill/Invoice Validator & Extractor *(Planned)*
+- **Description:** Automates financial document verification between received PDFs and expected values in batch, sanitizing hidden characters, validating line readable totals and generating discrepancy reports in seconds.
 - **Stack:** Java 17, Apache PDFBox, OCR, BigDecimal, Strategy/Template Method patterns
-- **Problem it solves:** Automates financial document verification between received PDFs and expected values in batch, sanitizing hidden characters, validating line readable totals and generating discrepancy reports in seconds.
 - **Senior Differentials:** Clear use of Design Patterns (Strategy/Template Method), BigDecimal for financial precision, edge case test coverage and final report in JSON/CSV.
+- **Status:** Planned for next development phase
 
-### 3. Developer/Productivity CLI Tool
-- **Stack:** Java or Python, .env / application.yml, structured logs
-- **Problem it solves:** Automates repetitive environment diagnosis tasks, health checks for databases/endpoints and automatic technical incident report generation (Diagnosis, Root Cause and Resolution).
+---
+
+### 3. Developer/Productivity CLI Tool *(Planned)*
+- **Description:** Automates repetitive environment diagnosis tasks, health checks for databases/endpoints and automatic technical incident report generation (Diagnosis, Root Cause and Resolution).
+- **Stack:** Python 3.11+, .env / application.yml, structured logs
 - **Senior Differentials:** Modular code, external configuration via .env / application.yml, structured logs and simple terminal execution.
+- **Status:** Planned for next development phase
 
 ---
 
@@ -357,11 +374,11 @@ curl -X GET http://localhost:8080/api/automations \
 
 | Phase | What's Next |
 |-------|-------------|
-| **Phase 1** (Current) | Profile structuring, bilingual README, initial portfolio projects |
-| **Phase 2** | Refactor `tamagotchi-saude` with multi-module, full CI/CD, complete Dockerization |
-| **Phase 3** | Implement RPA Orchestrator (Project 1 from Stage 2) with full API and tests |
-| **Phase 4** | Implement Document Validator (Project 2 from Stage 2) with OCR and Patterns |
-| **Phase 5** | Create Productivity CLI (Project 3 from Stage 2) and publish to PyPI/Chocolatey |
+| **Phase 1** (Current) | Profile structuring, bilingual README, Orchestrator RPA project completed |
+| **Phase 2** | Refactor `tamagotchi-saude` with multi-module, CI/CD, complete Dockerization |
+| **Phase 3** | Implement Document Validator (Project 2) with OCR and Patterns |
+| **Phase 4** | Create Productivity CLI (Project 3) and publish to PyPI/Chocolatey |
+| **Phase 5** | Expand portfolio with more automation and optimization projects |
 | **Phase 6** | Personal portfolio with success metrics, automation case studies and testimonials |
 
 </details>
