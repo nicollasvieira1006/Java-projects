@@ -1,0 +1,676 @@
+# Projeto 2: Validador e Extrator Inteligente de Documentos/Boletos/Faturas
+
+## 📋 Visão Geral
+
+**Problema que resolve:** Automatizar a conferência financeira entre documentos PDF recebidos e valores esperados em lote, sanitizando caracteres ocultos, validando linha digitável/totais e gerando relatório de divergências em segundos.
+
+**Diferenciais Pleno:** Uso claro de Design Patterns (Strategy/Template Method), `BigDecimal` para precisão financeira, cobertura de testes para casos de borda e relatório final em JSON/CSV.
+
+---
+
+## 🏗️ Arquitetura
+
+```
+src/main/java/com/rpa/document/
+├── config/           # Configurações diversas
+├── model/            # Entidades e DTOs
+├── service/          # Lógica de serviço (Strategy Pattern)
+├── extractor/        # Extração de dados (PDFBox, OCR)
+├── validator/        # Validação de regras de negócio
+├── report/           # Geração de relatórios (JSON, CSV)
+└── DocumentValidatorApplication.java
+```
+
+### Diagrama Mermaid
+
+```mermaid
+graph TD
+    A[PDF Documents] -->|Input| B[Extractor Layer]
+    B -->|Dados Brutos| C[Sanitization Layer]
+    C -->|Dados Limpos| D[Strategy Validator]
+    
+    D -->|Pattern: Template Method| E[Rule 1: Total Validation]
+    D -->|Pattern: Strategy| F[Rule 2: Line Digitável]
+    D -->|Pattern: Strategy| G[Rule 3: Field Comparison]
+    
+    E & F & H -->|Output| I[Report Generator]
+    I -->|JSON/CSV| J[Output Files]
+    
+    style A fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    style B fill:#ffcc80,stroke:#fb8c00,stroke-width:2px
+    style C fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style D fill:#c8e6c9,stroke:#388e3c,stroke-width:2px
+    style E fill:#f0f4c3,stroke:#7cb34c,stroke-width:2px
+    style F fill:#f0f4c3,stroke:#7cb34c,stroke-width:2px
+    style G fill:#f0f4c3,stroke:#7cb34c,stroke-width:2px
+    style I fill:#ffeb live,rosa,stroke:#e53935,stroke-width:2px
+    style J fill:#eee8aa,stroke:#f57f17,stroke-width:2px
+```
+
+---
+
+## 📊 Fluxo de Processamento
+
+```
+1. Carregar PDFs do diretório/input
+2. Extrair texto via Apache PDFBox
+3. Sanitizar caracteres ocultos / quebras de linha
+4. Aplicar Strategy Pattern para validações:
+   - Validar totais (soma dos valores = total geral)
+   - Validar linha digitável (formato BBBB-BBBBB-BC)
+   - Comparar valores esperados vs encontrados
+5. Gerar relatório de divergências
+6. Salvar em JSON/CSV
+```
+
+---
+
+## 🚀 Como Executar Localmente
+
+### Pré-requisitos
+
+- Java 17 (OpenJDK 17+)
+- Maven 3.8+
+- Apache PDFBox library
+- Opicional: Tesseract OCR (para PDFs escaneados)
+- Git
+
+### Passo a Passo
+
+1. **Clone o repositório:**
+
+   ```bash
+   git clone https://github.com/nicollasvieira1006/document-validator.git
+   cd document-validator
+   ```
+
+2. **Configure as dependências (pom.xml já inclui PDFBox):**
+
+   ```xml
+   <!-- PDFBox já configurado no pom.xml -->
+   <dependency>
+       <groupId>org.apache.pdfbox</groupId>
+       <artifactId>pdfbox</artifactId>
+       <version>2.0.x</version>
+   </dependency>
+   ```
+
+3. **Execute a aplicação:**
+
+   ```bash
+   mvn clean install
+   mvn spring-boot:run
+   ```
+
+4. **Ou execute diretamente via Java:**
+
+   ```bash
+   java -jar target/document-validator-0.0.1-SNAPSHOT.jar
+   ```
+
+---
+
+## 📡 API Endpoints
+
+### Validação de Lote
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `POST` | `/api/validate/batch` | Validar múltiplos PDFs de uma vez |
+| `POST` | `/api/validate/single` | Validar um único PDF |
+| `GET` | `/api/validate/report/{id}` | Buscar relatório de validação |
+
+### Exemplos
+
+#### Exemplo 1: Validar lote de boletos
+
+```bash
+curl -X POST http://localhost:8080/api/validate/batch \
+  -H "Content-Type: multipart/form-data" \
+  -F "files=@boleto1.pdf" \
+  -F "files=@boleto2.pdf" \
+  -F "expectedTotal=1500.00"
+```
+
+**Expected Response:**
+
+```json
+{
+  "totalFiles": 2,
+  "validations": [
+    {
+      "fileName": "boleto1.pdf",
+      "status": "SUCESSO",
+      "extractedTotal": 850.50,
+      "expectedTotal": 850.50,
+      "divergences": [],
+      "lineDigitavel": "12345678901234567890 12345678901 12345678901234 56",
+      "validations": [
+        {
+          "rule": "TOTAL_ESPERADA",
+          "status": "SUCESSO",
+          "message": "Total bate com o esperado"
+        },
+        {
+          "rule": "LINHA_DIGITAVEL",
+          "status": "SUCESSO",
+          "message": "Linha digitável válida e conferida"
+        }
+      ]
+    },
+    {
+      "fileName": "boleto2.pdf",
+      "status": "DIVERGENCIA",
+      "extractedTotal": 649.90,
+      "expectedTotal": 700.00,
+      "divergences": [
+        {
+          "type": "TOTAL_INCOMPATIVEL",
+          "expected": 700.00,
+          "found": 649.90,
+          "difference": 50.10,
+          "severity": "ALTA"
+        }
+      ],
+      "lineDigitavel": "98765432109876543210 98765432109 87654321098765 43",
+      "validations": [
+        {
+          "rule": "TOTAL_ESPERADA",
+          "status": "DIVERGENCIA",
+          "message": "Total esperado: R$ 700,00 | Encontrado: R$ 649,90 | Diferença: R$ 50,10"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "successes": 1,
+    "divergences": 1,
+    "overallStatus": "PARCIAL"
+  }
+}
+```
+
+---
+
+## 🛠️ Tecnologias e Padrões Utilizados
+
+| Tecnologia | Finalidade |
+|------------|------------|
+| **Java 17** | Linguagem principal |
+| **Apache PDFBox 2.0** | Extração de texto de PDFs |
+| **BigDecimal** | Precisão financeira (evitar erros de ponto flutuante) |
+| **Strategy Pattern** | Interchangeable validation rules |
+| **Template Method** | Esqueleto de algoritmo de validação |
+| **Maven** | Build e dependências |
+| **JUnit 5 + Mockito** | Testes unitários |
+| **OpenCSV** | Geração de relatórios CSV |
+| **Gson/JJackson** | Geração de relatórios JSON |
+
+### Strategy Pattern - Validações
+
+```java
+@FunctionalInterface
+public interface ValidationRule {
+    ValidationResult validate(BigDecimal extracted, BigDecimal expected, String documentInfo);
+    String getRuleName();
+}
+
+@Component
+public class TotalValidationRule implements ValidationRule {
+    
+    @Override
+    public ValidationResult validate(BigDecimal extracted, BigDecimal expected, String documentInfo) {
+        if (extracted.compareTo(expected) == 0) {
+            return new ValidationResult("SUCESSO", "Total compatível: " + expected);
+        }
+        BigDecimal difference = expected.subtract(extracted);
+        return new ValidationResult("DIVERGENCIA", 
+            "Total esperado: " + expected + " | Encontrado: " + extracted + " | Diferença: " + difference);
+    }
+    
+    @Override
+    public String getRuleName() {
+        return "TOTAL_ESPERADA";
+    }
+}
+
+@Component
+public class LineDigitavelValidationRule implements ValidationRule {
+    
+    private static final Pattern LINE_PATTERN = Pattern.compile("^\\d{20}\\s\\d{11}\\s\\d{10}\\s\\d{2}$");
+    
+    @Override
+    public ValidationResult validate(BigDecimal extracted, BigDecimal expected, String documentInfo) {
+        // Extrai linha digitável do texto do PDF
+        String lineDigitavel = extractLineDigitavel(documentInfo);
+        if (LINE_PATTERN.matcher(lineDigitavel).matches()) {
+            return new ValidationResult("SUCESSO", "Linha digitável válida");
+        }
+        return new ValidationResult("ERRO", "Formato de linha digitável inválido");
+    }
+    
+    @Override
+    public String getRuleName() {
+        return "LINHA_DIGITAVEL";
+    }
+}
+```
+
+### Template Method Pattern - Validação Completa
+
+```java
+public abstract class AbstractDocumentValidator {
+    
+    // Template Method
+    public final ValidationReport validate(PDFDocument document) {
+        ValidationReport report = new ValidationReport();
+        
+        // Passo 1: Extrair dados
+        ExtractedData data = extractData(document);
+        
+        // Passo 2: Sanitizar
+        SanitizedData sanitized = sanitize(data);
+        
+        // Passo 3: Aplicar regras (usando Strategy)
+        for (ValidationRule rule : getValidationRules()) {
+            ValidationResult result = rule.validate(
+                sanitized.getExtractedTotal(), 
+                getExpectedTotal(), 
+                document.getFileName()
+            );
+            report.addResult(rule.getRuleName(), result);
+        }
+        
+        // Passo 4: Gerar status final
+        report.setFinalStatus(calculateFinalStatus(report.getResults()));
+        
+        return report;
+    }
+    
+    protected abstract List<ValidationRule> getValidationRules();
+    protected abstract BigDecimal getExpectedTotal();
+    protected abstract SanitizedData sanitize(ExtractedData data);
+    
+    // Métodos auxiliares que subclasses podem sobrescrever
+    protected List<ExtractedData> extractFromMultiple(PDFDocument document) { ... }
+}
+```
+
+---
+
+## 📡 Exemplos de Uso
+
+### Exemplo 1: Validar PDF único
+
+```bash
+curl -X POST http://localhost:8080/api/validate/single \
+  -F "file=@fatura.pdf" \
+  -F "expectedTotal=1250.50"
+```
+
+**Expected Response:**
+
+```json
+{
+  "fileName": "fatura.pdf",
+  "status": "SUCESSO",
+  "extractedTotal": 1250.50,
+  "expectedTotal": 1250.50,
+  "divergences": [],
+  "lineDigitavel": "12345678901234567890 12345678901 12345678901234 56",
+  "extractions": {
+    "vendorName": "Empresa XYZ Ltda",
+    "issueDate": "2026-11-01",
+    "dueDate": "2026-11-30",
+    "items": [
+      {"description": "Serviço A", "amount": 500.00},
+      {"description": "Serviço B", "amount": 750.50}
+    ]
+  },
+  "validations": [
+    {
+      "rule": "TOTAL_ESPERADA",
+      "status": "SUCESSO",
+      "message": "Total compatível"
+    },
+    {
+      "rule": "LINHA_DIGITAVEL",
+      "status": "SUCESSO",
+      "message": "Linha digitável conferida com sucesso"
+    }
+  ]
+}
+```
+
+### Exemplo 2: Validar lote e gerar relatório CSV
+
+```bash
+curl -X POST http://localhost:8080/api/validate/batch \
+  -F "files=@fatura1.pdf" \
+  -F "files=@fatura2.pdf" \
+  -F "expectedTotal=2500.00" \
+  -F "generateReport=csv"
+```
+
+**Expected Behavior:**
+- Processa todas as faturas
+- Gera arquivo `relatorio_divergencias.csv` no diretório `./reports/`
+- Retorna metadados do relatório
+
+### Exemplo 3: Relatório JSON com divergências
+
+```bash
+curl -X GET http://localhost:8080/api/validate/report/1
+```
+
+**Expected Response:**
+
+```json
+{
+  "reportId": 1,
+  "generatedAt": "2026-11-27T14:30:00Z",
+  "totalDocuments": 3,
+  "summary": {
+    "successes": 2,
+    "divergences": 1,
+    "errors": 0
+  },
+  "divergences": [
+    {
+      "documentName": "fatura2.pdf",
+      "extractedTotal": 1249.99,
+      "expectedTotal": 1250.00,
+      "difference": 0.01,
+      "severity": "MINIMA",
+      "affectedFields": ["TOTAL"],
+      "suggestedAction": "Verificar centavos arredondados"
+    }
+  ],
+  "successes": [
+    {
+      "documentName": "fatura1.pdf",
+      "extractedTotal": 1250.00,
+      "matchQuality": "EXATA"
+    },
+    {
+      "documentName": "fatura3.pdf",
+      "extractedTotal": 1250.01,
+      "matchQuality": "QUASE_EXATA"
+    }
+  ]
+}
+```
+
+---
+
+## 🧪 Exemplos de Testes
+
+### Testes Unitários com BigDecimal
+
+```java
+@ExtendWith(MockitoExtension.class)
+class DocumentValidatorTest {
+
+    @Mock
+    private PDFDocument pdfDocument;
+
+    @InjectMocks
+    private DocumentValidator validator;
+
+    @Test
+    void whenTotalsMatch_thenSuccess() throws Exception {
+        // Given
+        when(pdfDocument.getTotal()).thenReturn(new BigDecimal("1500.00"));
+        when(validator.getExpectedTotal()).thenReturn(new BigDecimal("1500.00"));
+        
+        // When
+        ValidationReport report = validator.validate(pdfDocument);
+        
+        // Then
+        assertThat(report.getFinalStatus()).isEqualTo("SUCESSO");
+        assertThat(report.getResults().get("TOTAL_ESPERADA").getStatus()).isEqualTo("SUCESSO");
+    }
+
+    @Test
+    void whenTotalDiffersByCents_thenMinorDivergence() throws Exception {
+        // Given
+        when(pdfDocument.getTotal()).thenReturn(new BigDecimal("100.005"));
+        when(validator.getExpectedTotal()).thenReturn(new BigDecimal("100.00"));
+        
+        // When
+        ValidationReport report = validator.validate(pdfDocument);
+        
+        // Then
+        assertThat(report.getFinalStatus()).isEqualTo("PARCIAL");
+        ValidationResult result = report.getResults().get("TOTAL_ESPERADA");
+        assertThat(result.getStatus()).isEqualTo("DIVERGENCIA");
+        assertThat(result.getMessage()).contains("Diferença: 0,01");
+    }
+
+    @Test
+    void whenInvalidLineDigitavel_thenError() throws Exception {
+        // Given
+        when(pdfDocument.getLineDigitavel()).thenReturn("invalid_line_format");
+        
+        // When
+        ValidationReport report = validator.validate(pdfDocument);
+        
+        // Then
+        assertThat(report.getResults().get("LINHA_DIGITAVEL").getStatus()).isEqualTo("ERRO");
+    }
+}
+```
+
+### Teste de Integração com PDFs Reais
+
+```java
+@SpringBootTest
+@ActiveProfiles("integration")
+class DocumentValidatorIntegrationTest {
+
+    @Autowired
+    private TestRestTemplate restTemplate;
+
+    @Test
+    @Sql(scripts = {"/sql/insert-expected-totals.sql"})
+    void givenValidPDF_whenValidate_thenReturnSuccess() {
+        // Given - Upload de um PDF conhecido
+        MultiValueMap<String, Object> map = new MultiValueMap<>();
+        map.add("file", new FileSystemResource("/test/fixtures/fatura_valid.pdf"));
+        map.add("expectedTotal", "1250.50");
+        
+        // When
+        ResponseEntity<ValidationResponse> response = restTemplate.postForEntity(
+                "/api/validate/single", map, ValidationResponse.class);
+        
+        // Then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().getStatus()).isEqualTo("SUCESSO");
+        assertThat(response.getBody().getExtractedTotal()).isEqualByComparingTo(new BigDecimal("1250.50"));
+    }
+}
+```
+
+---
+
+## 📁 Estrutura de Pastas Completa
+
+```
+document-validator/
+├── .github/
+│   └── workflows/
+│       └── ci.yml          # GitHub Actions com cobertura de testes
+├── src/
+│   ├── main/
+│   │   ├── java/com/nicollas/rpa/document/
+│   │   │   ├── DocumentValidatorApplication.java
+│   │   │   ├── config/
+│   │   │   ├── exception/
+│   │   │   ├── model/
+│   │   │   │   ├── ExtractedData.java
+│   │   │   │   ├── ValidationResult.java
+│   │   │   │   ├── ValidationReport.java
+│   │   │   │   ├── SanitizedData.java
+│   │   │   │   └── DocumentInfo.java
+│   │   │   ├── service/
+│   │   │   │   ├── DocumentExtractor.java      # PDFBox integration
+│   │   │   │   ├── Sanitizer.java              # Character sanitization
+│   │   │   │   ├── validator/
+│   │   │   │   │   ├── AbstractDocumentValidator.java
+│   │   │   │   │   ├── TotalValidationRule.java
+│   │   │   │   │   ├── LineDigitavelValidationRule.java
+│   │   │   │   │   └── FieldValidationRule.java
+│   │   │   │   └── ReportGenerator.java        # JSON/CSV output
+│   │   │   ├── repository/
+│   │   │   └── DocumentValidatorApplication.java
+│   │   ├── resources/
+│   │   │   ├── application.yml
+│   │   │   └── db/migration/V1__InitialSchema.sql
+│   │   └── webapp/
+│   └── test/
+│       └── java/com/nicollas/rpa/document/
+│           ├── DocumentValidatorApplicationTests.java
+│           ├── service/DocumentExtractorTest.java
+│           ├── service/SanitizerTest.java
+│           ├── validator/ValidationRuleTest.java
+│           └── integration/DocumentValidatorIntTest.java
+├── pom.xml
+├── mvnw, mvnw.cmd
+├── docker-compose.yml      # PostgreSQL + aplicação
+└── README.md
+```
+
+---
+
+## ⚙️ Configuração
+
+### application.yml
+
+```yaml
+spring:
+  application:
+    name: document-validator
+  datasource:
+    url: jdbc:postgresql://localhost:5432/document_validator
+    username: postgres
+    password: password
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    
+pdf:
+  enabled: true
+  use-ocr: false  # Set true para PDFs escaneados (requer Tesseract)
+  sanitize-whitespace: true
+  remove-hidden-characters: true
+
+report:
+  output-directory: ./reports
+  format: [json, csv]
+  include-raw-data: true
+```
+
+---
+
+## 📦 Dependências (pom.xml)
+
+```xml
+<dependencies>
+    <!-- Spring Boot -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    
+    <!-- PDFBox -->
+    <dependency>
+        <groupId>org.apache.pdfbox</groupId>
+        <artifactId>pdfbox</artifactId>
+        <version>2.0.28</version>
+    </dependency>
+    <dependency>
+        <groupId>org.apache.pdfbox</groupId>
+        <artifactId>pdfbox-app</artifactId>
+        <version>2.0.28</version>
+    </dependency>
+    
+    <!-- BigDecimal já está embutido no Java 17 -->
+    
+    <!-- Strategy Pattern support -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter</artifactId>
+    </dependency>
+    
+    <!-- JSON -->
+    <dependency>
+        <groupId>com.google.code.gson</groupId>
+        <artifactId>gson</artifactId>
+        <version>2.10.1</version>
+    </dependency>
+    
+    <!-- CSV -->
+    <dependency>
+        <groupId>com.opencsv</groupId>
+        <artifactId>opencsv</artifactId>
+        <version>5.7.1</version>
+    </dependency>
+    
+    <!-- Testes -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-test</artifactId>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.mockito</groupId>
+        <artifactId>mockito-junit-jupiter</artifactId>
+        <scope>test</scope>
+    </dependency>
+</dependencies>
+```
+
+---
+
+## 🛣️ Roadmap de Evolução
+
+| Fase | O que vem a seguir |
+|------|---------------------|
+| **Fase 1** (Atual) | Validação de totais, linha digitável, extração básica |
+| **Fase 2** | Integração com Tesseract OCR para PDFs escaneados |
+| **Fase 3** | Suporte a NF-e, CT-e, MDF-e (layouts fiscais específicos) |
+| **Fase 4** | API de webhook para notificação de divergências |
+| **Fase 5** | Aprendizado de máquina para detecção de padrões de fraude |
+
+---
+
+## 📋 Exceções Customizadas
+
+```java
+public class DocumentValidationException extends RuntimeException {
+    private final ErrorCode errorCode;
+    private final List<ValidationResult> validationResults;
+    
+    public DocumentValidationException(ErrorCode errorCode, String message) {
+        super(message);
+        this.errorCode = errorCode;
+        this.validationResults = new ArrayList<>();
+    }
+    
+    // Getters, builders, etc.
+}
+
+public enum ErrorCode {
+    TOTAL_INCOMPATIVEL("TD001"),
+    LINHA_DIGITAVEL_INVALIDA("LD002"),
+    PDF_NAO_ENCONTRADO("PDF003"),
+    EXTRACAO_FALHOU("EXTRA004");
+    
+    private final String code;
+    
+    ErrorCode(String code) { this.code = code; }
+    public String getCode() { return code; }
+}
+```
